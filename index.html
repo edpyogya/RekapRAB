@@ -56,7 +56,7 @@
                         <h1 class="font-bold text-lg text-slate-900 leading-tight">REKAP RAB</h1>
                         <p class="text-xs text-slate-500 flex items-center gap-1">
                             <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
-                            <span id="db-status-text">Mode Lokal (Demo)</span>
+                            <span id="db-status-text">Menghubungkan Database...</span>
                         </p>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
                         <i data-lucide="file-plus-2" class="w-5 h-5 text-brand-100"></i>
                         Input & Rekap Usulan RAB Toko
                     </h2>
-                    <p class="text-brand-100 text-sm mt-1">Pilih Kode Toko yang tersedia, tambahkan item barang, dan simpan ke database. <strong class="text-white underline">Kode toko yang sudah diinput tidak dapat digunakan kembali.</strong></p>
+                    <p class="text-brand-100 text-sm mt-1">Ketik Kode Toko atau Nama Toko yang tersedia, tambahkan item barang, dan simpan ke database. <strong class="text-white underline">Kode toko yang sudah diinput tidak dapat digunakan kembali.</strong></p>
                 </div>
                 <button onclick="syncDataFromCloud()" class="bg-white/15 hover:bg-white/25 text-white border border-white/20 px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition shrink-0">
                     <i data-lucide="refresh-cw" class="w-4 h-4" id="sync-icon-user"></i>
@@ -100,8 +100,8 @@
             </div>
 
             <!-- Form Input RAB -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="border-b border-slate-100 bg-slate-50/50 px-6 py-4 flex justify-between items-center">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible">
+                <div class="border-b border-slate-100 bg-slate-50/50 px-6 py-4 flex justify-between items-center rounded-t-2xl">
                     <h3 class="font-semibold text-slate-800 flex items-center gap-2">
                         <i data-lucide="edit-3" class="w-4 h-4 text-brand-600"></i>
                         Formulir Pengajuan RAB Baru
@@ -119,13 +119,32 @@
                             <input type="text" id="rab-norab" placeholder="Kosongkan = Otomatis" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase font-mono focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kode Toko <span class="text-red-500">*</span></label>
-                            <select id="rab-kodetoko" onchange="handleStoreSelect(this.value)" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
-                                <option value="">-- Pilih Kode Toko --</option>
-                            </select>
+                        <div class="relative" id="store-search-wrapper">
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kode / Nama Toko <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    id="rab-kodetoko-search" 
+                                    autocomplete="off"
+                                    oninput="handleStoreTyping(this.value)" 
+                                    onfocus="handleStoreFocus()"
+                                    placeholder="Ketik kode / nama toko..." 
+                                    required 
+                                    class="w-full rounded-xl border border-slate-300 pr-9 pl-3.5 py-2.5 text-sm uppercase font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+                                >
+                                <input type="hidden" id="rab-kodetoko">
+                                <button type="button" id="btn-clear-store" onclick="clearStoreSelection()" title="Hapus pilihan toko" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <!-- Dropdown Hasil Pencarian Pengetikan Toko -->
+                            <div id="store-autocomplete-list" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto z-40 divide-y divide-slate-100">
+                                <!-- Daftar saran toko akan muncul saat mengetik -->
+                            </div>
+
                             <p id="store-warning" class="text-xs text-red-600 mt-1 hidden flex items-center gap-1">
-                                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Kode toko ini sudah pernah diinput!
+                                <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i> <span id="store-warning-text">Kode toko ini sudah pernah diinput!</span>
                             </p>
                         </div>
 
@@ -301,7 +320,7 @@
                 <h2 class="text-xl font-bold text-slate-800">Akses Halaman Admin</h2>
                 <p class="text-sm text-slate-500 mt-1 mb-6">Masukkan PIN Admin untuk mengelola Master Barang, Master Toko, dan Koneksi Spreadsheet.</p>
                 <form onsubmit="unlockAdmin(event)" class="space-y-4">
-                    <input type="password" id="admin-pin-input" placeholder="Masukkan PIN (Default: 1234)" required class="w-full text-center tracking-widest text-lg font-bold rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 outline-none">
+                    <input type="password" id="admin-pin-input" placeholder="Masukkan PIN Admin" required class="w-full text-center tracking-widest text-lg font-bold rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 outline-none">
                     <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 rounded-xl transition shadow-sm">
                         Buka Panel Admin
                     </button>
@@ -445,7 +464,7 @@
                             Konfigurasi Database Google Spreadsheet
                         </h3>
                         <p class="text-sm text-slate-600 mb-6">
-                            Jika Anda sudah mengisi <code>https://script.google.com/macros/s/AKfycbwjp37cwOBJQBikz3ggR9Kx9mu-1eqtWGTKB5e6l5peGd6CIKT-TYqUXkYE4bDMj1A1/exec</code> di dalam file HTML, aplikasi akan <strong>otomatis terhubung</strong> saat dibuka dari HP/komputer mana saja. Anda juga dapat menggantinya lewat kolom di bawah ini.
+                            Aplikasi ini sudah dikonfigurasi untuk <strong>otomatis terhubung</strong> ke Google Spreadsheet Anda saat dibuka dari HP/komputer mana saja. Anda juga dapat mengganti URL Web App melalui kolom di bawah ini bila diperlukan.
                         </p>
 
                         <div class="space-y-4 max-w-3xl">
@@ -484,7 +503,7 @@
                                 <li>Buat file <strong>Google Spreadsheet</strong> baru.</li>
                                 <li>Klik menu <strong>Ekstensi (Extensions) &gt; Apps Script</strong>.</li>
                                 <li>Hapus semua kode yang ada, lalu tempel (paste) kode di bawah ini dan klik <strong>Simpan</strong>.</li>
-                                <li>Klik <strong>Terapkan (Deploy) &gt; Deployment Baru</strong>, pilih jenis <strong>Aplikasi Web (Web App)</strong>, ubah akses menjadi <strong>Siapa saja (Anyone)</strong>, lalu salin URL Web App yang muncul ke variabel <code>DEFAULT_GAS_URL</code> atau kolom di atas.</li>
+                                <li>Klik <strong>Terapkan (Deploy) &gt; Deployment Baru</strong>, pilih jenis <strong>Aplikasi Web (Web App)</strong>, ubah akses menjadi <strong>Siapa saja (Anyone)</strong>, lalu salin URL Web App yang muncul ke kolom di atas.</li>
                             </ol>
 
                             <pre id="gas-script-code" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed max-h-72 select-all">// KODE GOOGLE APPS SCRIPT UNTUK DATABASE REKAP RAB
@@ -622,7 +641,7 @@ function deleteRowByCol(sheet, colIndex, val) {
     <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
             <p>&copy; 2026 Sistem Rekap RAB & Manajemen Anggaran Toko.</p>
-            <p>PIN Default Admin: <span class="font-mono font-semibold text-slate-700">1234</span></p>
+            <p>Akses terbatas untuk Administrator</p>
         </div>
     </footer>
 
@@ -631,8 +650,7 @@ function deleteRowByCol(sheet, colIndex, val) {
     <!-- =================================================================== -->
     <script>
         // ===================================================================
-        // KONFIGURASI URL DATABASE OTOMATIS (TEMPEL URL /exec DI BAWAH INI)
-        // Agar web otomatis tersambung ke Google Spreadsheet di semua HP/PC
+        // KONFIGURASI URL DATABASE OTOMATIS (SUDAH TERHUBUNG KE SPREADSHEET)
         // ===================================================================
         const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwjp37cwOBJQBikz3ggR9Kx9mu-1eqtWGTKB5e6l5peGd6CIKT-TYqUXkYE4bDMj1A1/exec';
 
@@ -694,6 +712,15 @@ function deleteRowByCol(sheet, colIndex, val) {
             document.getElementById('rab-tgl').valueAsDate = new Date();
             document.getElementById('gas-url-input').value = state.gasUrl;
 
+            // Tutup dropdown autocomplete toko saat klik di luar area
+            document.addEventListener('click', function(e) {
+                const wrapper = document.getElementById('store-search-wrapper');
+                const dropdown = document.getElementById('store-autocomplete-list');
+                if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+
             loadLocalData();
             updateConnectionBadge();
 
@@ -751,7 +778,7 @@ function deleteRowByCol(sheet, colIndex, val) {
 
         // Refresh Seluruh Tampilan UI
         function refreshAllViews() {
-            populateStoreDropdown();
+            validateCurrentStoreInput();
             resetRabItemsContainer();
             renderRabTable();
             renderMasterBarangTable();
@@ -806,7 +833,7 @@ function deleteRowByCol(sheet, colIndex, val) {
                 showToast('Selamat datang di Panel Admin!', 'success');
                 lucide.createIcons();
             } else {
-                showToast('PIN Admin salah! Coba lagi (Default: 1234).', 'error');
+                showToast('PIN Admin salah! Silakan periksa kembali.', 'error');
             }
         }
 
@@ -834,7 +861,7 @@ function deleteRowByCol(sheet, colIndex, val) {
         }
 
         // ===================================================================
-        // LOGIKA HALAMAN USER (INPUT RAB, VALIDASI TOKO, PENCARIAN & DETAIL)
+        // LOGIKA HALAMAN USER (INPUT PENGETIKAN TOKO, VALIDASI, PENCARIAN & DETAIL)
         // ===================================================================
         function getStoreSubmissionCount(kodetoko) {
             const code = String(kodetoko).trim().toUpperCase();
@@ -871,52 +898,159 @@ function deleteRowByCol(sheet, colIndex, val) {
             return used;
         }
 
-        function populateStoreDropdown() {
-            const select = document.getElementById('rab-kodetoko');
-            if (!select) return;
-            const currentVal = select.value;
-            const usedCodes = getUsedStoreCodes();
-
-            select.innerHTML = '<option value="">-- Pilih Kode Toko --</option>';
-
-            state.masterToko.forEach(toko => {
-                const code = String(toko.kodetoko).trim().toUpperCase();
-                const isUsed = usedCodes.has(code);
-                const option = document.createElement('option');
-                option.value = code;
-                option.textContent = isUsed 
-                    ? `${code} - ${toko.namatoko} (Sudah Input)` 
-                    : `${code} - ${toko.namatoko}`;
-                option.disabled = isUsed;
-                select.appendChild(option);
-            });
-
-            if (currentVal && !usedCodes.has(currentVal)) {
-                select.value = currentVal;
-            } else {
-                select.value = '';
-                document.getElementById('rab-namatoko').value = '';
+        // Pengetikan Kode Toko atau Nama Toko pada Formulir RAB Baru
+        function handleStoreFocus() {
+            const searchInput = document.getElementById('rab-kodetoko-search');
+            if (!searchInput) return;
+            if (searchInput.value.trim().length > 0) {
+                renderStoreAutocomplete(searchInput.value);
             }
         }
 
-        function handleStoreSelect(kodetoko) {
+        function handleStoreTyping(rawValue) {
+            const hiddenCodeInput = document.getElementById('rab-kodetoko');
             const namaInput = document.getElementById('rab-namatoko');
+            const clearBtn = document.getElementById('btn-clear-store');
+            const dropdown = document.getElementById('store-autocomplete-list');
             const warning = document.getElementById('store-warning');
+            const warningText = document.getElementById('store-warning-text');
             const submitBtn = document.getElementById('btn-submit-rab');
-            const usedCodes = getUsedStoreCodes();
 
-            if (!kodetoko) {
+            const query = String(rawValue || '').trim();
+            if (query.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            if (!query) {
+                hiddenCodeInput.value = '';
                 namaInput.value = '';
+                dropdown.classList.add('hidden');
                 warning.classList.add('hidden');
                 submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
                 return;
             }
 
-            const toko = state.masterToko.find(t => String(t.kodetoko).trim().toUpperCase() === kodetoko);
-            namaInput.value = toko ? toko.namatoko : '';
+            // Cek apakah pengetikan persis cocok dengan salah satu Kode Toko atau Nama Toko di Master Toko
+            const upperQuery = query.toUpperCase();
+            const exactMatch = state.masterToko.find(t =>
+                String(t.kodetoko).trim().toUpperCase() === upperQuery ||
+                String(t.namatoko).trim().toUpperCase() === upperQuery
+            );
+
+            if (exactMatch) {
+                const code = String(exactMatch.kodetoko).trim().toUpperCase();
+                hiddenCodeInput.value = code;
+                namaInput.value = exactMatch.namatoko;
+                checkStoreAvailability(code);
+            } else {
+                hiddenCodeInput.value = '';
+                namaInput.value = '';
+                warning.classList.remove('hidden');
+                warningText.textContent = 'Pilih toko yang sesuai dari daftar hasil ketikan.';
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            renderStoreAutocomplete(query);
+        }
+
+        function renderStoreAutocomplete(query) {
+            const dropdown = document.getElementById('store-autocomplete-list');
+            if (!dropdown) return;
+
+            const keyword = String(query || '').toLowerCase().trim();
+            if (!keyword) {
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            const usedCodes = getUsedStoreCodes();
+            const matches = state.masterToko.filter(t =>
+                String(t.kodetoko).toLowerCase().includes(keyword) ||
+                String(t.namatoko).toLowerCase().includes(keyword)
+            );
+
+            if (matches.length === 0) {
+                dropdown.innerHTML = `
+                    <div class="px-4 py-3 text-xs text-slate-500 flex items-center gap-2">
+                        <i data-lucide="search-x" class="w-4 h-4 text-slate-400"></i>
+                        <span>Toko "<strong>${query.toUpperCase()}</strong>" tidak ditemukan di Master Toko.</span>
+                    </div>
+                `;
+                dropdown.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            dropdown.innerHTML = matches.map(toko => {
+                const code = String(toko.kodetoko).trim().toUpperCase();
+                const isUsed = usedCodes.has(code);
+                if (isUsed) {
+                    return `
+                        <div class="px-3.5 py-2.5 bg-slate-50/80 text-slate-400 flex items-center justify-between gap-2 cursor-not-allowed">
+                            <div>
+                                <div class="text-xs font-bold">${code}</div>
+                                <div class="text-xs">${toko.namatoko}</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 shrink-0">Sudah Input</span>
+                        </div>
+                    `;
+                }
+                return `
+                    <button type="button" onclick="selectTypedStore('${code}')" class="w-full text-left px-3.5 py-2.5 hover:bg-brand-50 transition flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-brand-700">${code}</div>
+                            <div class="text-xs text-slate-700 font-medium">${toko.namatoko}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Tersedia</span>
+                    </button>
+                `;
+            }).join('');
+
+            dropdown.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function selectTypedStore(kodetoko) {
+            const code = String(kodetoko).trim().toUpperCase();
+            const toko = state.masterToko.find(t => String(t.kodetoko).trim().toUpperCase() === code);
+            if (!toko) return;
+
+            document.getElementById('rab-kodetoko-search').value = code;
+            document.getElementById('rab-kodetoko').value = code;
+            document.getElementById('rab-namatoko').value = toko.namatoko;
+            document.getElementById('btn-clear-store').classList.remove('hidden');
+            document.getElementById('store-autocomplete-list').classList.add('hidden');
+
+            checkStoreAvailability(code);
+        }
+
+        function clearStoreSelection() {
+            document.getElementById('rab-kodetoko-search').value = '';
+            document.getElementById('rab-kodetoko').value = '';
+            document.getElementById('rab-namatoko').value = '';
+            document.getElementById('btn-clear-store').classList.add('hidden');
+            document.getElementById('store-autocomplete-list').classList.add('hidden');
+            document.getElementById('store-warning').classList.add('hidden');
+
+            const submitBtn = document.getElementById('btn-submit-rab');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            document.getElementById('rab-kodetoko-search').focus();
+        }
+
+        function checkStoreAvailability(kodetoko) {
+            const warning = document.getElementById('store-warning');
+            const warningText = document.getElementById('store-warning-text');
+            const submitBtn = document.getElementById('btn-submit-rab');
+            const usedCodes = getUsedStoreCodes();
 
             if (usedCodes.has(kodetoko)) {
                 warning.classList.remove('hidden');
+                warningText.textContent = 'Kode toko ini sudah pernah diinput!';
                 submitBtn.disabled = true;
                 submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
             } else {
@@ -924,6 +1058,21 @@ function deleteRowByCol(sheet, colIndex, val) {
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             }
+        }
+
+        function validateCurrentStoreInput() {
+            const hiddenCodeInput = document.getElementById('rab-kodetoko');
+            if (!hiddenCodeInput) return;
+            const currentCode = hiddenCodeInput.value.trim().toUpperCase();
+            if (!currentCode) return;
+
+            const toko = state.masterToko.find(t => String(t.kodetoko).trim().toUpperCase() === currentCode);
+            if (!toko) {
+                clearStoreSelection();
+                return;
+            }
+            document.getElementById('rab-namatoko').value = toko.namatoko;
+            checkStoreAvailability(currentCode);
         }
 
         function resetRabItemsContainer() {
@@ -984,8 +1133,15 @@ function deleteRowByCol(sheet, colIndex, val) {
         function resetRabForm() {
             document.getElementById('form-rab').reset();
             document.getElementById('rab-tgl').valueAsDate = new Date();
+            document.getElementById('rab-kodetoko').value = '';
+            document.getElementById('rab-kodetoko-search').value = '';
             document.getElementById('rab-namatoko').value = '';
+            document.getElementById('btn-clear-store').classList.add('hidden');
+            document.getElementById('store-autocomplete-list').classList.add('hidden');
             document.getElementById('store-warning').classList.add('hidden');
+            const submitBtn = document.getElementById('btn-submit-rab');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             resetRabItemsContainer();
         }
 
@@ -993,13 +1149,29 @@ function deleteRowByCol(sheet, colIndex, val) {
             e.preventDefault();
 
             const manualNoRab = document.getElementById('rab-norab').value.trim().toUpperCase();
-            const kodetoko = document.getElementById('rab-kodetoko').value.trim().toUpperCase();
+            let kodetoko = document.getElementById('rab-kodetoko').value.trim().toUpperCase();
+            const typedStore = document.getElementById('rab-kodetoko-search').value.trim().toUpperCase();
+
+            // Jika user mengetik kode/nama toko persis tanpa mengklik dropdown, cocokkan otomatis
+            if (!kodetoko && typedStore) {
+                const matched = state.masterToko.find(t =>
+                    String(t.kodetoko).trim().toUpperCase() === typedStore ||
+                    String(t.namatoko).trim().toUpperCase() === typedStore
+                );
+                if (matched) {
+                    kodetoko = String(matched.kodetoko).trim().toUpperCase();
+                    document.getElementById('rab-kodetoko').value = kodetoko;
+                    document.getElementById('rab-namatoko').value = matched.namatoko;
+                }
+            }
+
             const namatoko = document.getElementById('rab-namatoko').value.trim();
             const tgl_usulan = document.getElementById('rab-tgl').value;
             const ket_toko = document.getElementById('rab-ket-toko').value.trim() || '-';
 
-            if (!kodetoko) {
-                showToast('Silakan pilih Kode Toko terlebih dahulu.', 'error');
+            if (!kodetoko || !namatoko) {
+                showToast('Ketik dan pilih Kode Toko atau Nama Toko yang valid dari Master Toko.', 'error');
+                document.getElementById('rab-kodetoko-search').focus();
                 return;
             }
 
