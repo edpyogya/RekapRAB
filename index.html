@@ -220,7 +220,6 @@
                     </div>
                 </div>
 
-                <!-- Daftar Ringkasan Kode Toko (Klik untuk Detail) -->
                 <!-- Tabel Ringkasan Pencarian RAB (Kode Toko, Tanggal Pengajuan, No RAB, Keterangan) -->
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -294,7 +293,7 @@
         <!-- =================================================================== -->
         <section id="view-admin" class="hidden space-y-6">
 
-            <!-- Panel Login Admin Sederhana (Opsional / Kunci Pengaman) -->
+            <!-- Panel Login Admin Sederhana -->
             <div id="admin-lock-screen" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center my-10">
                 <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
                     <i data-lucide="lock" class="w-7 h-7"></i>
@@ -446,7 +445,7 @@
                             Konfigurasi Database Google Spreadsheet
                         </h3>
                         <p class="text-sm text-slate-600 mb-6">
-                            Aplikasi ini mendukung penyimpanan langsung ke <strong>Google Spreadsheet</strong> menggunakan Google Apps Script Web App. Jika URL kosong, aplikasi berjalan menggunakan penyimpanan lokal browser (LocalStorage).
+                            Jika Anda sudah mengisi <code>https://script.google.com/macros/s/AKfycbwjp37cwOBJQBikz3ggR9Kx9mu-1eqtWGTKB5e6l5peGd6CIKT-TYqUXkYE4bDMj1A1/exec</code> di dalam file HTML, aplikasi akan <strong>otomatis terhubung</strong> saat dibuka dari HP/komputer mana saja. Anda juga dapat menggantinya lewat kolom di bawah ini.
                         </p>
 
                         <div class="space-y-4 max-w-3xl">
@@ -461,18 +460,18 @@
                             </div>
 
                             <div class="flex flex-wrap gap-3 pt-2">
-                        <button onclick="syncDataFromCloud()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                            Tarik Data dari Spreadsheet
-                        </button>
-                        <button onclick="resetDemoData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                            Muat Ulang Data Contoh (Demo)
-                        </button>
-                    </div>
-                </div>
+                                <button onclick="syncDataFromCloud()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                    Tarik Data dari Spreadsheet
+                                </button>
+                                <button onclick="resetDemoData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                    Muat Ulang Data Contoh (Demo)
+                                </button>
+                            </div>
+                        </div>
 
-                <!-- Panduan & Kode Google Apps Script -->
+                        <!-- Panduan & Kode Google Apps Script -->
                         <div class="mt-8 pt-6 border-t border-slate-200">
                             <div class="flex justify-between items-center mb-3">
                                 <h4 class="font-bold text-slate-800 text-sm">Panduan Setup Google Spreadsheet (3 Langkah Mudah):</h4>
@@ -485,7 +484,7 @@
                                 <li>Buat file <strong>Google Spreadsheet</strong> baru.</li>
                                 <li>Klik menu <strong>Ekstensi (Extensions) &gt; Apps Script</strong>.</li>
                                 <li>Hapus semua kode yang ada, lalu tempel (paste) kode di bawah ini dan klik <strong>Simpan</strong>.</li>
-                                <li>Klik <strong>Terapkan (Deploy) &gt; Deployment Baru</strong>, pilih jenis <strong>Aplikasi Web (Web App)</strong>, ubah akses menjadi <strong>Siapa saja (Anyone)</strong>, lalu salin URL Web App yang muncul ke kolom di atas.</li>
+                                <li>Klik <strong>Terapkan (Deploy) &gt; Deployment Baru</strong>, pilih jenis <strong>Aplikasi Web (Web App)</strong>, ubah akses menjadi <strong>Siapa saja (Anyone)</strong>, lalu salin URL Web App yang muncul ke variabel <code>DEFAULT_GAS_URL</code> atau kolom di atas.</li>
                             </ol>
 
                             <pre id="gas-script-code" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed max-h-72 select-all">// KODE GOOGLE APPS SCRIPT UNTUK DATABASE REKAP RAB
@@ -496,12 +495,14 @@ function doGet(e) {
   var barangData = getSheetData(ss.getSheetByName('Master_Barang'));
   var tokoData = getSheetData(ss.getSheetByName('Master_Toko'));
   var rabData = getSheetData(ss.getSheetByName('Rekap_RAB'));
+  var logData = getSheetData(ss.getSheetByName('Log_Reset_RAB'));
   
   return ContentService.createTextOutput(JSON.stringify({
     status: 'success',
     barang: barangData,
     toko: tokoData,
-    rab: rabData
+    rab: rabData,
+    logs: logData
   })).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -530,7 +531,6 @@ function doPost(e) {
   }
   else if (payload.action === 'add_rab') {
     var sheet = ss.getSheetByName('Rekap_RAB');
-    var seq = payload.seq || 1;
     payload.items.forEach(function(item) {
       sheet.appendRow([
         item.no_rab, item.kodetoko, item.namatoko, item.ket_toko, 
@@ -630,13 +630,19 @@ function deleteRowByCol(sheet, colIndex, val) {
     <!-- LOGIKA JAVASCRIPT APLIKASI                                          -->
     <!-- =================================================================== -->
     <script>
+        // ===================================================================
+        // KONFIGURASI URL DATABASE OTOMATIS (TEMPEL URL /exec DI BAWAH INI)
+        // Agar web otomatis tersambung ke Google Spreadsheet di semua HP/PC
+        // ===================================================================
+        const DEFAULT_GAS_URL = '';
+
         // State Global Aplikasi
         let state = {
             masterBarang: [],
             masterToko: [],
             rekapRab: [],
             resetLogs: [],
-            gasUrl: localStorage.getItem('rab_gas_url') || '',
+            gasUrl: localStorage.getItem('rab_gas_url') || DEFAULT_GAS_URL,
             isAdminUnlocked: false,
             selectedDetailNoRab: null
         };
@@ -1070,7 +1076,6 @@ function deleteRowByCol(sheet, colIndex, val) {
 
             const keyword = document.getElementById('search-rab').value.toLowerCase().trim();
 
-            // Kelompokkan data RAB berdasarkan No RAB / Kode Toko
             const groupedMap = new Map();
             state.rekapRab.forEach(item => {
                 const code = String(item.kodetoko).trim().toUpperCase();
@@ -1408,7 +1413,6 @@ function deleteRowByCol(sheet, colIndex, val) {
                 margin: { left: 14, right: 14 }
             });
 
-            // Footer Tanda Tangan & Waktu Cetak
             const finalY = doc.lastAutoTable.finalY + 14;
             doc.setFontSize(8.5);
             doc.setTextColor(100, 116, 139);
@@ -1613,7 +1617,6 @@ function deleteRowByCol(sheet, colIndex, val) {
                 return;
             }
 
-            // Catat log reset tanpa menghapus data rekapRab yang sudah masuk
             state.resetLogs.push({
                 kodetoko,
                 reason,
@@ -1664,6 +1667,7 @@ function deleteRowByCol(sheet, colIndex, val) {
                     state.masterBarang = result.barang || [];
                     state.masterToko = result.toko || [];
                     state.rekapRab = result.rab || [];
+                    if (result.logs) state.resetLogs = result.logs;
                     saveLocalData();
                     refreshAllViews();
                     showToast('Berhasil sinkronisasi data dengan Google Spreadsheet!', 'success');
